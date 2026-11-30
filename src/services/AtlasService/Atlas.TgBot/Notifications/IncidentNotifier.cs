@@ -39,9 +39,12 @@ public sealed class IncidentNotifier : IIncidentNotifier
             var length = Math.Min(TelegramNotificationConstants.MaxMessageLength, text.Length - index);
             if (index + length < text.Length)
             {
-                var breakAt = text.LastIndexOf(TelegramNotificationConstants.PreferredLineBreak, index + length - 1, length);
+                var windowLastIndex = index + length - 1;
+                var breakAt = text.LastIndexOf(TelegramNotificationConstants.PreferredLineBreak, windowLastIndex, length);
                 if (breakAt > index)
+                {
                     length = breakAt - index + 1;
+                }
             }
 
             yield return text.Substring(index, length);
