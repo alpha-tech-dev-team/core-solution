@@ -15,7 +15,7 @@
     <ProjectReference Include="..\Atlas.Domain\Atlas.Domain.csproj" />
     <ProjectReference Include="..\..\..\shared\CoreSolution.Shared.Infrastructure\CoreSolution.Shared.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\shared\CoreSolution.Shared\CoreSolution.Shared.csproj" />
-    <ProjectReference Include="..\..\..\shared\CoreSolution.Shared.TgBot\CoreSolution.Shared.TgBot.csproj" />
+    <PackageReference Include="Telegram.Bot" Version="22.10.3.3" />
   </ItemGroup>
 
   <ItemGroup>

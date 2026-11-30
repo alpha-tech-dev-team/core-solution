@@ -12,14 +12,11 @@ using Atlas.TgBot.Constants;
 using Atlas.TgBot.Options;
 using CoreSolution.Shared.Abstractions;
 using CoreSolution.Shared.Options;
-using CoreSolution.Shared.TgBot.Abstractions;
 using CoreSolution.Shared.TgBot.DependencyInjection;
-using CoreSolution.Shared.TgBot.Internal.Notifications;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Logging;
 using Pgvector.EntityFrameworkCore;
 using Telegram.Bot;
 
@@ -28,8 +25,10 @@ namespace Atlas.TgBot.Extensions.DependencyInjection;
 public static class InfrastructureExtensions
 {
     private const int IdentityRequestTimeoutSeconds = 10;
+    private const int NotificationClientTimeoutSeconds = 10;
 
     private static readonly TimeSpan IdentityRequestTimeout = TimeSpan.FromSeconds(IdentityRequestTimeoutSeconds);
+    private static readonly TimeSpan NotificationClientTimeout = TimeSpan.FromSeconds(NotificationClientTimeoutSeconds);
 
     public static IServiceCollection AddBotInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
@@ -81,15 +80,10 @@ public static class InfrastructureExtensions
 
         services.AddKeyedSingleton<ITelegramBotClient>(
             TelegramNotificationConstants.NotificationServiceKey,
-            (_, _) => new TelegramBotClient(telegramOptions.NotificationBotToken));
-        services.AddKeyedSingleton<ITelegramNotificationService>(
-            TelegramNotificationConstants.NotificationServiceKey,
-            (provider, _) => new TelegramNotificationService(
-                provider.GetRequiredKeyedService<ITelegramBotClient>(TelegramNotificationConstants.NotificationServiceKey),
-                provider.GetRequiredService<ILogger<TelegramNotificationService>>()));
+            (_, _) => new TelegramBotClient(telegramOptions.NotificationBotToken) { Timeout = NotificationClientTimeout });
 
         services.AddSingleton<IIncidentNotifier>(provider => new IncidentNotifier(
-            provider.GetRequiredKeyedService<ITelegramNotificationService>(TelegramNotificationConstants.NotificationServiceKey)));
+            provider.GetRequiredKeyedService<ITelegramBotClient>(TelegramNotificationConstants.NotificationServiceKey)));
 
         return services;
     }

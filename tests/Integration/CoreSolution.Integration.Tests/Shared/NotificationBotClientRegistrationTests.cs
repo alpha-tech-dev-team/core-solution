@@ -1,7 +1,5 @@
 using Atlas.Domain.Interfaces.Services;
 using Atlas.TgBot.Constants;
-using CoreSolution.Shared.TgBot.Abstractions;
-using CoreSolution.Shared.TgBot.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Telegram.Bot;
@@ -17,12 +15,11 @@ namespace CoreSolution.Integration.Tests.Shared;
 
 public sealed class NotificationBotClientRegistrationTests
 {
-    private const long InteractiveBotId = 123456;
     private const long NotificationBotId = 654321;
     private const long IncidentChatId = 8401;
 
     [Fact]
-    public static void AddBotInfrastructure_Atlas_RegistersNotificationServiceWithDedicatedToken()
+    public static void AddBotInfrastructure_Atlas_RegistersNotificationBotClientWithDedicatedToken()
     {
         var services = CreateServices();
 
@@ -30,13 +27,8 @@ public sealed class NotificationBotClientRegistrationTests
         var notificationClient = (ITelegramBotClient)provider.GetRequiredKeyedService(
             typeof(ITelegramBotClient),
             TelegramNotificationConstants.NotificationServiceKey)!;
-        var interactiveClient = provider.GetRequiredService<ITelegramBotClient>();
-        var notificationService = provider.GetRequiredKeyedService<ITelegramNotificationService>(
-            TelegramNotificationConstants.NotificationServiceKey);
 
-        Assert.NotNull(notificationService);
         Assert.Equal(NotificationBotId, notificationClient.BotId);
-        Assert.Equal(InteractiveBotId, interactiveClient.BotId);
     }
 
     [Fact]
@@ -68,7 +60,6 @@ public sealed class NotificationBotClientRegistrationTests
     {
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddTelegramBot(IntegrationFixture.AtlasTestToken);
 
         AtlasInfrastructureExtensions.AddBotInfrastructure(
             services,
