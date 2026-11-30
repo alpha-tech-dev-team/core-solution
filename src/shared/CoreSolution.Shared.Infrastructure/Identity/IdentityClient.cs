@@ -13,6 +13,7 @@ public sealed class IdentityClient : IIdentityClient
 {
     private const string ActivateRoute = "api/client/activate";
     private const string CheckRoute = "api/client/check";
+    private const string AccessDeniedCode = "AccessDenied";
 
     private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web);
 
@@ -94,6 +95,11 @@ public sealed class IdentityClient : IIdentityClient
             {
                 _logger.LogError("Identity отклонил внутренний API-ключ (401 InvalidCredentials) — проверьте Identity:ServiceApiKey на боте и ClientApi:AtlasApiKey в Identity");
                 return ErrorCodes.IdentityConfigurationMismatch;
+            }
+
+            if (error == AccessDeniedCode)
+            {
+                return ErrorCodes.AccessNotConfirmed;
             }
 
             return error ?? (response.StatusCode == HttpStatusCode.TooManyRequests

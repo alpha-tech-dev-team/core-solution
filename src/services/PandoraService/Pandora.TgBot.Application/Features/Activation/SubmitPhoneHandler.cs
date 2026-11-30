@@ -1,4 +1,5 @@
 using CoreSolution.Shared.Abstractions;
+using CoreSolution.Shared.Application.Behaviors;
 using CoreSolution.Shared.Application.Features.Activation;
 using CoreSolution.Shared.Application.Messages;
 using CoreSolution.Shared.Models;
@@ -19,8 +20,11 @@ public sealed class SubmitPhoneHandler : SubmitPhoneHandlerBase
         IPhoneConfirmationService phoneConfirmationService,
         IMediator mediator,
         ILocalizer localizer,
+        ISessionService sessionService,
+        IIdentityClient identityClient,
+        SessionBehaviorOptions options,
         UserActivityAuditLogger auditLogger)
-        : base(phoneConfirmationService, mediator, localizer, nameof(WorkflowStep.ServiceSelection))
+        : base(phoneConfirmationService, mediator, localizer, sessionService, identityClient, options, nameof(WorkflowStep.ServiceSelection))
     {
         _auditLogger = auditLogger;
     }
