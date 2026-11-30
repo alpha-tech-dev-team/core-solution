@@ -44,6 +44,18 @@ public sealed class ValidationBehaviorTests
         Assert.Equal(nameof(ErrorCode.ValidationFailed), result.ErrorCode);
     }
 
+    [Fact]
+    public async Task Handle_NullErrorCode_ReturnsValidationFailed()
+    {
+        var behavior = new ValidationBehavior<ProbeMessage, Result<string>>(
+            [new NullCodeValidator()]);
+
+        var result = await behavior.Handle(new ProbeMessage(null), _ => Task.FromResult(Result<string>.Success("ok")), CancellationToken.None);
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal(nameof(ErrorCode.ValidationFailed), result.ErrorCode);
+    }
+
     public sealed record ProbeMessage(string? Value);
 
     private sealed class UnmappedCodeValidator : AbstractValidator<ProbeMessage>
@@ -61,6 +73,14 @@ public sealed class ValidationBehaviorTests
         public DefaultCodeValidator()
         {
             RuleFor(message => message.Value).NotNull();
+        }
+    }
+
+    private sealed class NullCodeValidator : AbstractValidator<ProbeMessage>
+    {
+        public NullCodeValidator()
+        {
+            RuleFor(message => message.Value).Custom((value, context) => context.AddFailure("msg"));
         }
     }
 

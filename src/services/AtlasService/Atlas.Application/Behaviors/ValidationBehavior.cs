@@ -36,7 +36,7 @@ public sealed class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<
         {
             var codes = errors.Select(error => error.ErrorCode).ToList();
 
-            var errorCode = codes.FirstOrDefault(AtlasErrorTextKeys.ByErrorCode.ContainsKey)
+            var errorCode = codes.FirstOrDefault(code => !string.IsNullOrWhiteSpace(code) && AtlasErrorTextKeys.ByErrorCode.ContainsKey(code))
                 ?? codes.FirstOrDefault(code => !string.IsNullOrWhiteSpace(code) && Enum.IsDefined(typeof(ErrorCode), code))
                 ?? nameof(ErrorCode.ValidationFailed);
 
