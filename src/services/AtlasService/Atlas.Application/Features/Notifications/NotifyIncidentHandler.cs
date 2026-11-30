@@ -1,5 +1,6 @@
 using Atlas.Domain.Constants.Localization;
 using Atlas.Domain.Enums;
+using Atlas.Domain.Interfaces.Repositories;
 using Atlas.Domain.Interfaces.Services;
 using CoreSolution.Shared.Abstractions;
 using CoreSolution.Shared.Results;
@@ -12,22 +13,37 @@ public sealed class NotifyIncidentHandler : IRequestHandler<NotifyIncidentMessag
 {
     private readonly IIncidentNotifier _notifier;
     private readonly ILocalizer _localizer;
+    private readonly IEmployeeRepository _employees;
     private readonly ILogger<NotifyIncidentHandler> _logger;
 
     public NotifyIncidentHandler(
         IIncidentNotifier notifier,
         ILocalizer localizer,
+        IEmployeeRepository employees,
         ILogger<NotifyIncidentHandler> logger)
     {
         _notifier = notifier;
         _localizer = localizer;
+        _employees = employees;
         _logger = logger;
     }
 
     public async Task<Result> Handle(NotifyIncidentMessage request, CancellationToken cancellationToken)
     {
         var incident = request.Incident;
-        var recipients = new[] { incident.Employee?.TelegramUserId, incident.AssignedEngineer?.TelegramUserId }
+        var author = incident.Employee is null
+            ? await _employees.GetTelegramUserIdAsync(incident.EmployeeId, cancellationToken)
+            : incident.Employee.TelegramUserId;
+
+        long? engineer = null;
+        if (incident.AssignedEngineerId is long engineerId)
+        {
+            engineer = incident.AssignedEngineer is null
+                ? await _employees.GetTelegramUserIdAsync(engineerId, cancellationToken)
+                : incident.AssignedEngineer.TelegramUserId;
+        }
+
+        var recipients = new[] { author, engineer }
             .OfType<long>()
             .Distinct()
             .ToList();
@@ -70,7 +86,7 @@ public sealed class NotifyIncidentHandler : IRequestHandler<NotifyIncidentMessag
         return request.Type switch
         {
             IncidentNotificationType.Created => string.Format(
-                _localizer.GetPhrase(nameof(LocalizationKeysConstants.IncidentCreatedNotification), LocalizationKeysConstants.IncidentCreatedNotification.Text),
+                _localizer.GetPhrase(nameof(LocalizationKeysConstants.IncidentCreated), LocalizationKeysConstants.IncidentCreated.Text),
                 incident.TicketNumber),
             IncidentNotificationType.Accepted => string.Format(
                 _localizer.GetPhrase(nameof(LocalizationKeysConstants.IncidentAccepted), LocalizationKeysConstants.IncidentAccepted.Text),

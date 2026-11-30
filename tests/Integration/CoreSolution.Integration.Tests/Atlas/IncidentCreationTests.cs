@@ -188,7 +188,7 @@ public sealed class IncidentCreationTests(IntegrationFixture fixture)
         Assert.True(confirmed.IsSuccess);
 
         var alert = Assert.Single(notifications.Alerts, item => item.ChatId == telegramUserId);
-        Assert.Contains("создана", alert.Text);
+        Assert.Contains("создан", alert.Text);
     }
 
     [Fact]
