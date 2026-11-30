@@ -1,11 +1,11 @@
 using Atlas.Domain.Interfaces.Services;
+using Atlas.TgBot.Constants;
 using Telegram.Bot;
 
-namespace Atlas.Infrastructure.Notifications;
+namespace Atlas.TgBot.Notifications;
 
 public sealed class IncidentNotifier : IIncidentNotifier
 {
-    private const int MaxMessageLength = 4096;
     private readonly ITelegramBotClient _client;
 
     public IncidentNotifier(ITelegramBotClient client)
@@ -36,10 +36,10 @@ public sealed class IncidentNotifier : IIncidentNotifier
         var index = 0;
         while (index < text.Length)
         {
-            var length = Math.Min(MaxMessageLength, text.Length - index);
+            var length = Math.Min(TelegramNotificationConstants.MaxMessageLength, text.Length - index);
             if (index + length < text.Length)
             {
-                var breakAt = text.LastIndexOf('\n', index + length - 1, length);
+                var breakAt = text.LastIndexOf(TelegramNotificationConstants.PreferredLineBreak, index + length - 1, length);
                 if (breakAt > index)
                     length = breakAt - index + 1;
             }
