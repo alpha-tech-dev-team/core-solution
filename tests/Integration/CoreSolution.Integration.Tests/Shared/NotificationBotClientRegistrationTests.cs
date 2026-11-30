@@ -17,6 +17,7 @@ public sealed class NotificationBotClientRegistrationTests
 {
     private const long NotificationBotId = 654321;
     private const long IncidentChatId = 8401;
+    private const int MaxTelegramMessageLength = 4096;
 
     [Fact]
     public static void AddBotInfrastructure_Atlas_RegistersNotificationBotClientWithDedicatedToken()
@@ -45,6 +46,35 @@ public sealed class NotificationBotClientRegistrationTests
 
         var request = Assert.Single(botClient.SentMessages);
         Assert.Equal(new ChatId(IncidentChatId), request.ChatId);
+    }
+
+    [Fact]
+    public static async Task AddBotInfrastructure_Atlas_IncidentNotifier_SplitsLongTextWithinTelegramLimit()
+    {
+        var services = CreateServices();
+        var botClient = new RecordingTelegramBotClient();
+        services.AddKeyedSingleton<ITelegramBotClient>(
+            TelegramNotificationConstants.NotificationServiceKey,
+            botClient);
+
+        using var provider = services.BuildServiceProvider();
+        var notifier = provider.GetRequiredService<IIncidentNotifier>();
+
+        foreach (var text in new[]
+                 {
+                     new string('a', 5000),
+                     new string('a', 4000) + "\n" + new string('b', 1000)
+                 })
+        {
+            botClient.SentMessages.Clear();
+
+            await notifier.SendAsync(IncidentChatId, text);
+
+            var chunks = botClient.SentMessages.Select(message => message.Text).ToArray();
+            Assert.True(chunks.Length > 1);
+            Assert.All(chunks, chunk => Assert.True(chunk.Length <= MaxTelegramMessageLength));
+            Assert.Equal(text, string.Concat(chunks));
+        }
     }
 
     [Fact]

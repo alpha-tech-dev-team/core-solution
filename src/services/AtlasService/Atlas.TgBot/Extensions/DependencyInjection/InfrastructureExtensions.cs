@@ -76,8 +76,6 @@ public static class InfrastructureExtensions
         services.AddSessionInfrastructure(configuration, redisOptions.ConnectionString);
         services.AddLocalization(typeof(Atlas.Infrastructure.AssemblyMarker).Assembly);
 
-        services.Configure<TelegramOptions>(configuration.GetSection(TelegramOptions.SectionName));
-
         services.AddKeyedSingleton<ITelegramBotClient>(
             TelegramNotificationConstants.NotificationServiceKey,
             (_, _) => new TelegramBotClient(telegramOptions.NotificationBotToken) { Timeout = NotificationClientTimeout });
