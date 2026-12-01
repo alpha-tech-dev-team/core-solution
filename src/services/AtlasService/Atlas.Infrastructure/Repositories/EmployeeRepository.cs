@@ -82,4 +82,13 @@ public sealed class EmployeeRepository : IEmployeeRepository
 
         return employee;
     }
+
+    public Task<long?> GetTelegramUserIdAsync(long employeeId, CancellationToken cancellationToken = default)
+    {
+        return _context.Employees
+            .AsNoTracking()
+            .Where(employee => employee.Id == employeeId)
+            .Select(employee => employee.TelegramUserId)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
 }

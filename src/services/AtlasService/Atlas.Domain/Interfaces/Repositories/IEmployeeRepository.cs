@@ -9,4 +9,6 @@ public interface IEmployeeRepository
         string? fallbackName,
         string? fallbackSurname,
         CancellationToken cancellationToken = default);
+
+    Task<long?> GetTelegramUserIdAsync(long employeeId, CancellationToken cancellationToken = default);
 }
