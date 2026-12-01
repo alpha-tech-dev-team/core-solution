@@ -29,6 +29,6 @@ public enum ErrorCode
     DatabaseUnavailable,
     Conflict,
     MalformedRequest,
-    InternalError
+    InternalError,
     NotificationDeliveryFailed
 }
