@@ -26,5 +26,9 @@ public enum ErrorCode
     IncidentDescriptionNotSet,
     IncidentContextIncomplete,
     IncidentStepNotSupported,
+    DatabaseUnavailable,
+    Conflict,
+    MalformedRequest,
+    InternalError
     NotificationDeliveryFailed
 }
