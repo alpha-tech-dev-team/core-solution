@@ -3,7 +3,6 @@ using CoreSolution.Shared.Constants;
 using CoreSolution.Shared.Enums;
 using CoreSolution.Shared.Options;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -12,16 +11,16 @@ namespace Atlas.Api.Extensions.Configuration;
 
 public static class JwtConfigurationExtensions
 {
+    private const string SecretEnvironmentVariable = "Jwt__Secret";
+
     public static IServiceCollection AddJwtAuthentication(this IServiceCollection services, IHostEnvironment environment)
     {
-        var appSettingsSecret = ReadAppSettingsSecret(environment);
-
-        services.AddOptions<JwtOptions>()
-            .Validate(
-                options => !environment.IsProduction()
-                    || !string.Equals(options.Secret, appSettingsSecret, StringComparison.Ordinal),
-                "Jwt:Secret must not use the appsettings.json value in Production.")
-            .ValidateOnStart();
+        if (environment.IsProduction()
+            && string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(SecretEnvironmentVariable)))
+        {
+            throw new InvalidOperationException(
+                $"В Production секрет JWT должен быть передан через переменную окружения {SecretEnvironmentVariable}");
+        }
 
         services
             .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -37,13 +36,6 @@ public static class JwtConfigurationExtensions
                 ArgumentOutOfRangeException.ThrowIfLessThan(
                     Encoding.UTF8.GetByteCount(secret),
                     JwtOptions.MinimumSecretLength);
-
-                if (environment.IsProduction()
-                    && string.Equals(secret, appSettingsSecret, StringComparison.Ordinal))
-                {
-                    throw new InvalidOperationException(
-                        "Jwt:Secret must not use the appsettings.json value in Production.");
-                }
 
                 jwt.MapInboundClaims = JwtValidationConstants.MapInboundClaims;
                 jwt.TokenValidationParameters = new TokenValidationParameters
@@ -78,13 +70,5 @@ public static class JwtConfigurationExtensions
                     .RequireClaim(JwtClaimConstants.Subject)));
 
         return services;
-    }
-
-    private static string? ReadAppSettingsSecret(IHostEnvironment environment)
-    {
-        return new ConfigurationBuilder()
-            .SetBasePath(environment.ContentRootPath)
-            .AddJsonFile("appsettings.json", optional: true)
-            .Build()["Jwt:Secret"];
     }
 }
