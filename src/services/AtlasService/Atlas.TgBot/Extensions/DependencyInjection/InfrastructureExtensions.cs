@@ -1,11 +1,15 @@
-﻿using Atlas.Domain.Interfaces;
+using Atlas.Domain.Interfaces;
 using Atlas.Domain.Interfaces.Repositories;
+using Atlas.Domain.Interfaces.Services;
 using Atlas.Domain.Options;
 using Atlas.Infrastructure.Database.Context;
 using Atlas.Infrastructure.Database.Extensions;
 using Atlas.Infrastructure.Identity;
 using Atlas.Infrastructure.Repositories;
 using Atlas.Infrastructure.Sessions;
+using Atlas.TgBot.Constants;
+using Atlas.TgBot.Notifications;
+using Atlas.TgBot.Options;
 using CoreSolution.Shared.Abstractions;
 using CoreSolution.Shared.Options;
 using CoreSolution.Shared.TgBot.DependencyInjection;
@@ -14,14 +18,17 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Pgvector.EntityFrameworkCore;
+using Telegram.Bot;
 
 namespace Atlas.TgBot.Extensions.DependencyInjection;
 
 public static class InfrastructureExtensions
 {
     private const int IdentityRequestTimeoutSeconds = 10;
+    private const int NotificationClientTimeoutSeconds = 10;
 
     private static readonly TimeSpan IdentityRequestTimeout = TimeSpan.FromSeconds(IdentityRequestTimeoutSeconds);
+    private static readonly TimeSpan NotificationClientTimeout = TimeSpan.FromSeconds(NotificationClientTimeoutSeconds);
 
     public static IServiceCollection AddBotInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
@@ -34,9 +41,13 @@ public static class InfrastructureExtensions
         var identityOptions = configuration.GetSection(IdentityOptions.SectionName).Get<IdentityOptions>()
             ?? throw new InvalidOperationException($"Missing configuration section {IdentityOptions.SectionName}.");
 
+        var telegramOptions = configuration.GetSection(TelegramOptions.SectionName).Get<TelegramOptions>()
+            ?? throw new InvalidOperationException($"Missing configuration section {TelegramOptions.SectionName}.");
+
         ArgumentException.ThrowIfNullOrWhiteSpace(databaseOptions.ConnectionString);
         ArgumentException.ThrowIfNullOrWhiteSpace(redisOptions.ConnectionString);
         ArgumentException.ThrowIfNullOrWhiteSpace(identityOptions.BaseUrl);
+        ArgumentException.ThrowIfNullOrWhiteSpace(telegramOptions.NotificationBotToken);
 
         services.Configure<DatabaseOptions>(configuration.GetSection(DatabaseOptions.SectionName));
 
@@ -64,6 +75,13 @@ public static class InfrastructureExtensions
         services.Replace(ServiceDescriptor.Scoped<ISessionFactory, AtlasSessionFactory>());
         services.AddSessionInfrastructure(configuration, redisOptions.ConnectionString);
         services.AddLocalization(typeof(Atlas.Infrastructure.AssemblyMarker).Assembly);
+
+        services.AddKeyedSingleton<ITelegramBotClient>(
+            TelegramNotificationConstants.NotificationServiceKey,
+            (_, _) => new TelegramBotClient(telegramOptions.NotificationBotToken) { Timeout = NotificationClientTimeout });
+
+        services.AddSingleton<IIncidentNotifier>(provider => new IncidentNotifier(
+            provider.GetRequiredKeyedService<ITelegramBotClient>(TelegramNotificationConstants.NotificationServiceKey)));
 
         return services;
     }
