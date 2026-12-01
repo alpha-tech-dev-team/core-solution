@@ -74,6 +74,10 @@ public sealed class NotificationBotClientRegistrationTests
             Assert.All(chunks, chunk => Assert.True(chunk.Length <= TelegramNotificationConstants.MaxMessageLength));
             Assert.Equal(text, string.Concat(chunks));
         }
+
+        botClient.SentMessages.Clear();
+        await notifier.SendAsync(IncidentChatId, string.Empty);
+        Assert.Empty(botClient.SentMessages);
     }
 
     [Fact]

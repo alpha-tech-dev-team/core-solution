@@ -2,7 +2,7 @@ namespace Atlas.Domain.Enums;
 
 public enum IncidentNotificationType
 {
+    Created,
     Accepted,
-    Resolved,
-    Created
+    Resolved
 }
