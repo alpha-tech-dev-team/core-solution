@@ -47,7 +47,7 @@ public sealed class ProblemCategoryTests(IntegrationFixture fixture)
 
         var sessionService = scope.ServiceProvider.GetRequiredService<ISessionService>();
 
-        await sessionService.SaveSession(
+        await sessionService.SaveAccessCheckedSession(
             AtlasUserSession.Create(telegramUserId, nameof(WorkflowStep.ProblemCategorySelection)),
             CancellationToken.None);
 
@@ -86,7 +86,7 @@ public sealed class ProblemCategoryTests(IntegrationFixture fixture)
         using var scope = atlas.CreateScope();
 
         await scope.ServiceProvider.GetRequiredService<ISessionService>()
-            .SaveSession(AtlasUserSession.Create(telegramUserId, nameof(WorkflowStep.ProblemCategorySelection)), CancellationToken.None);
+            .SaveAccessCheckedSession(AtlasUserSession.Create(telegramUserId, nameof(WorkflowStep.ProblemCategorySelection)), CancellationToken.None);
 
         var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
 
@@ -124,7 +124,7 @@ public sealed class ProblemCategoryTests(IntegrationFixture fixture)
         session.IncidentCategoryId = IncidentCategoryConstants.Hardware.Id;
         session.RoomId = RoomConstants.Office204.Id;
 
-        await sessionService.SaveSession(session, CancellationToken.None);
+        await sessionService.SaveAccessCheckedSession(session, CancellationToken.None);
 
         var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
 
@@ -154,7 +154,7 @@ public sealed class ProblemCategoryTests(IntegrationFixture fixture)
         using var scope = atlas.CreateScope();
 
         await scope.ServiceProvider.GetRequiredService<ISessionService>()
-            .SaveSession(AtlasUserSession.Create(telegramUserId, nameof(WorkflowStep.RoomSelection)), CancellationToken.None);
+            .SaveAccessCheckedSession(AtlasUserSession.Create(telegramUserId, nameof(WorkflowStep.RoomSelection)), CancellationToken.None);
 
         var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
 

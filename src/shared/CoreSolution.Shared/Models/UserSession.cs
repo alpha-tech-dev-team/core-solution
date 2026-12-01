@@ -9,6 +9,7 @@ public class UserSession
     public string State { get; set; }
     public Language Language { get; set; }
     public DateTime LastUpdate { get; set; }
+    public DateTime AccessCheckedAt { get; set; }
 
     public UserSession(long tgUserId, string state, Language language, DateTime lastUpdate)
     {
