@@ -28,7 +28,7 @@ public sealed class IncidentRepository : BaseRepository<Incident>, IIncidentRepo
         await Context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<IncidentListPage> GetListPage(
+    public async Task<PagedResult<IncidentPageItem>> GetListPage(
         IncidentPageQuery query,
         CancellationToken cancellationToken = default)
     {
@@ -41,6 +41,6 @@ public sealed class IncidentRepository : BaseRepository<Incident>, IIncidentRepo
             .ProjectToType<IncidentPageItem>()
             .ToListAsync(cancellationToken);
 
-        return new IncidentListPage(items, query.Paging.EffectivePage, query.Paging.EffectivePageSize, total);
+        return new PagedResult<IncidentPageItem>(items, query.Paging.EffectivePage, query.Paging.EffectivePageSize, total);
     }
 }

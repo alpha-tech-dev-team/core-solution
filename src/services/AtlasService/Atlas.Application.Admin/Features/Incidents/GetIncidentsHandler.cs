@@ -5,7 +5,7 @@ using MediatR;
 
 namespace Atlas.Application.Features.Incidents;
 
-public sealed class GetIncidentsHandler : IRequestHandler<GetIncidentsMessage, Result<IncidentListPage>>
+public sealed class GetIncidentsHandler : IRequestHandler<GetIncidentsMessage, Result<PagedResult<IncidentPageItem>>>
 {
     private readonly IIncidentRepository _incidentRepository;
 
@@ -14,7 +14,7 @@ public sealed class GetIncidentsHandler : IRequestHandler<GetIncidentsMessage, R
         _incidentRepository = incidentRepository;
     }
 
-    public async Task<Result<IncidentListPage>> Handle(
+    public async Task<Result<PagedResult<IncidentPageItem>>> Handle(
         GetIncidentsMessage request,
         CancellationToken cancellationToken)
     {
@@ -22,6 +22,6 @@ public sealed class GetIncidentsHandler : IRequestHandler<GetIncidentsMessage, R
             new IncidentPageQuery(request, IncidentSorting.ByNewest),
             cancellationToken);
 
-        return Result<IncidentListPage>.Success(page);
+        return Result<PagedResult<IncidentPageItem>>.Success(page);
     }
 }
