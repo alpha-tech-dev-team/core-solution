@@ -3,7 +3,13 @@ import { SHARED_RESOURCE_KEYS } from '@shared/constants/resource-keys'
 export const RESOURCE_KEYS = {
   ...SHARED_RESOURCE_KEYS,
 
+  NAV_MAIN: 'nav_main',
   NAV_SECRETS: 'nav_secrets',
+
+  HOME_EMPLOYEES_HINT: 'home_employees_hint',
+  HOME_SECRETS_HINT: 'home_secrets_hint',
+  HOME_SETTINGS_HINT: 'home_settings_hint',
+  HOME_AUDIT_HINT: 'home_audit_hint',
 
   EMPLOYEES_TITLE: 'employees_title',
   EMPLOYEES_EMPTY: 'employees_empty',

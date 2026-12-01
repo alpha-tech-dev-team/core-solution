@@ -1,6 +1,4 @@
 import { computed, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { SHARED_ROUTE_NAMES } from '@shared/constants/routes'
 import { useViewError } from '@shared/composables/use-view-error'
 import {
   fetchCredentialAccessSettings,
@@ -9,7 +7,6 @@ import {
 import { CREDENTIAL_ACCESS_DEFAULT_TTL_MINUTES } from '@/constants/credential-access'
 
 export function useCredentialAccessSettings() {
-  const router = useRouter()
   const { errorMessage, run } = useViewError()
 
   const ttlMinutes = ref(CREDENTIAL_ACCESS_DEFAULT_TTL_MINUTES)
@@ -49,10 +46,6 @@ export function useCredentialAccessSettings() {
     isSaved.value = succeeded
   }
 
-  function goHome(): void {
-    void router.push({ name: SHARED_ROUTE_NAMES.HOME })
-  }
-
   onMounted(load)
 
   return {
@@ -65,6 +58,5 @@ export function useCredentialAccessSettings() {
     errorMessage,
     load,
     save,
-    goHome,
   }
 }

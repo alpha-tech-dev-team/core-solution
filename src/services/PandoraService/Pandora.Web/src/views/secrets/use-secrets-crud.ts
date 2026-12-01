@@ -6,19 +6,23 @@ import type { SecretForm } from './use-secret-form'
 
 export interface SecretsCrud {
   isSaving: Ref<boolean>
+  isDeleteConfirmOpen: Ref<boolean>
   save(): Promise<void>
   editSelected(): void
-  deleteSelected(): void
+  requestDelete(): void
+  confirmDelete(): Promise<void>
+  cancelDelete(): void
 }
 
 export function useSecretsCrud(
   list: SecretsList,
   form: SecretForm,
   run: (action: () => Promise<void>) => Promise<boolean>,
-  confirmDelete: () => boolean,
 ): SecretsCrud {
   const isSaving = ref(false)
   const isDeleting = ref(false)
+  const isDeleteConfirmOpen = ref(false)
+  const pendingDelete = ref<SecretItem | null>(null)
 
   async function save(): Promise<void> {
     isSaving.value = true
@@ -43,10 +47,25 @@ export function useSecretsCrud(
     }
   }
 
-  async function removeItem(item: SecretItem): Promise<void> {
-    if (isDeleting.value) return
-    if (!confirmDelete()) return
+  function requestDelete(): void {
+    const item = list.selectedItem.value
+    if (item === null) return
 
+    pendingDelete.value = item
+    isDeleteConfirmOpen.value = true
+  }
+
+  function cancelDelete(): void {
+    pendingDelete.value = null
+    isDeleteConfirmOpen.value = false
+  }
+
+  async function confirmDelete(): Promise<void> {
+    const item = pendingDelete.value
+    if (item === null || isDeleting.value) return
+
+    isDeleteConfirmOpen.value = false
+    pendingDelete.value = null
     isDeleting.value = true
 
     try {
@@ -62,14 +81,14 @@ export function useSecretsCrud(
 
   return {
     isSaving,
+    isDeleteConfirmOpen,
     save,
     editSelected: () => {
       const item = list.selectedItem.value
       if (item !== null) form.openEdit(item)
     },
-    deleteSelected: () => {
-      const item = list.selectedItem.value
-      if (item !== null) void removeItem(item)
-    },
+    requestDelete,
+    confirmDelete,
+    cancelDelete,
   }
 }

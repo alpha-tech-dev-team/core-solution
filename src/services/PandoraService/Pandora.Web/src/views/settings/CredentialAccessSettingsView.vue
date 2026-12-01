@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import LogoutButton from '@shared/components/LogoutButton.vue'
 import { useTranslations } from '@shared/i18n/create-i18n'
 import { LOADING_PLACEHOLDER } from '@shared/constants/ui'
+import AppHeader from '@/components/AppHeader.vue'
 import { RESOURCE_KEYS } from '@/constants/resource-keys'
 import { CREDENTIAL_ACCESS_TTL_OPTIONS } from '@/constants/credential-access'
 import { useCredentialAccessSettings } from './use-credential-access-settings'
@@ -9,36 +9,15 @@ import { useCredentialAccessSettings } from './use-credential-access-settings'
 const page = useCredentialAccessSettings()
 const { tr } = useTranslations()
 
-const {
-  ttlMinutes,
-  updatedAt,
-  updatedAtLabel,
-  isLoading,
-  isSaving,
-  isSaved,
-  errorMessage,
-  save,
-  goHome,
-} = page
+const { ttlMinutes, updatedAt, updatedAtLabel, isLoading, isSaving, isSaved, errorMessage, save } =
+  page
 </script>
 
 <template>
   <div class="page">
-    <header class="page__header">
-      <h1>{{ tr(RESOURCE_KEYS.APP_TITLE) }}</h1>
-      <nav class="page__nav">
-        <button class="btn btn--ghost btn--sm" @click="goHome">
-          {{ tr(RESOURCE_KEYS.NAV_HOME) }}
-        </button>
-      </nav>
-      <LogoutButton />
-    </header>
+    <AppHeader :title="tr(RESOURCE_KEYS.SETTINGS_TITLE)" />
 
     <main class="page__body">
-      <div class="toolbar">
-        <h2>{{ tr(RESOURCE_KEYS.SETTINGS_TITLE) }}</h2>
-      </div>
-
       <form class="card card--padded form" @submit.prevent="save">
         <h3>{{ tr(RESOURCE_KEYS.SETTINGS_CREDENTIAL_ACCESS_TITLE) }}</h3>
 
@@ -67,7 +46,7 @@ const {
         </div>
       </form>
 
-      <p v-if="errorMessage" class="alert alert--error">{{ errorMessage }}</p>
+      <p v-if="errorMessage" class="alert alert--error" role="alert">{{ errorMessage }}</p>
       <p v-if="isSaved" class="text-muted">{{ tr(RESOURCE_KEYS.SETTINGS_SAVED) }}</p>
       <p v-if="isLoading" class="text-muted">{{ LOADING_PLACEHOLDER }}</p>
     </main>

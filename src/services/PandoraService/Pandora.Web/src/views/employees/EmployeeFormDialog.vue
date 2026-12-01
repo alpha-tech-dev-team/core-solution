@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue'
 import { useTranslations } from '@shared/i18n/create-i18n'
+import ModalDialog from '@shared/components/ModalDialog.vue'
 import { RESOURCE_KEYS } from '@/constants/resource-keys'
 import { INPUT_LIMITS } from '@/constants/validation'
+import type { EmployeeInput } from '@/models/employee-input'
 import {
   validateEmployeeForm,
   type EmployeeFormErrors,
   type EmployeeFormField,
 } from '@/validation/employee'
-import type { EmployeeInput } from '@/models/employee-input'
-import ModalDialog from '@shared/components/ModalDialog.vue'
 
 const props = defineProps<{
   open: boolean
@@ -108,7 +108,7 @@ function submit(): void {
         <span v-if="fieldErrors.phone" class="field__error">{{ tr(fieldErrors.phone) }}</span>
       </label>
 
-      <p v-if="error" class="alert alert--error">{{ error }}</p>
+      <p v-if="error" class="alert alert--error" role="alert">{{ error }}</p>
 
       <div class="form__actions">
         <button type="submit" class="btn btn--primary" :disabled="saving">

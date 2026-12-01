@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import LogoutButton from '@shared/components/LogoutButton.vue'
-import PaginationNav from '@shared/components/PaginationNav.vue'
-import { LOADING_PLACEHOLDER } from '@shared/constants/ui'
 import { useTranslations } from '@shared/i18n/create-i18n'
+import { LOADING_PLACEHOLDER } from '@shared/constants/ui'
+import PaginationNav from '@shared/components/PaginationNav.vue'
+import AppHeader from '@/components/AppHeader.vue'
 import { AUDIT_SORT_FIELDS } from '@/constants/audit'
 import { RESOURCE_KEYS } from '@/constants/resource-keys'
-import { ROUTE_NAMES } from '@/constants/routes'
 import { useAuditView } from './use-audit-view'
 
 const { tr } = useTranslations()
@@ -36,21 +35,9 @@ const {
 
 <template>
   <div class="page">
-    <header class="page__header">
-      <h1>{{ tr(RESOURCE_KEYS.APP_TITLE) }}</h1>
-      <nav class="page__nav">
-        <RouterLink class="btn btn--ghost btn--sm" :to="{ name: ROUTE_NAMES.HOME }">
-          {{ tr(RESOURCE_KEYS.NAV_HOME) }}
-        </RouterLink>
-      </nav>
-      <LogoutButton />
-    </header>
+    <AppHeader :title="tr(RESOURCE_KEYS.AUDIT_TITLE)" />
 
     <main class="page__body">
-      <div class="toolbar">
-        <h2>{{ tr(RESOURCE_KEYS.AUDIT_TITLE) }}</h2>
-      </div>
-
       <div class="toolbar audit__filters">
         <input
           v-model="query.search"
@@ -79,11 +66,11 @@ const {
         </label>
       </div>
 
-      <p v-if="tooManyMatches" class="alert alert--error">
+      <p v-if="tooManyMatches" class="alert alert--error" role="alert">
         {{ tr(RESOURCE_KEYS.AUDIT_TOO_MANY_MATCHES) }}
       </p>
 
-      <p v-if="errorMessage" class="alert alert--error">{{ errorMessage }}</p>
+      <p v-if="errorMessage" class="alert alert--error" role="alert">{{ errorMessage }}</p>
       <p v-if="isLoading && !tooManyMatches" class="text-muted">{{ LOADING_PLACEHOLDER }}</p>
 
       <p v-else-if="entries.length === 0 && !tooManyMatches" class="text-muted">

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { useTranslations } from '@shared/i18n/create-i18n'
+import ModalDialog from '@shared/components/ModalDialog.vue'
 import { RESOURCE_KEYS } from '@/constants/resource-keys'
 import { formatEmployeeFullName } from '@/models/employee'
 import type { Employee } from '@/models/employee'
-import ModalDialog from '@shared/components/ModalDialog.vue'
 
 defineProps<{
   open: boolean
@@ -25,11 +25,11 @@ const { tr } = useTranslations()
     <p v-if="employee">
       {{ tr(RESOURCE_KEYS.EMPLOYEE_DELETE_QUESTION, formatEmployeeFullName(employee)) }}
     </p>
-    <p v-if="isSelf" class="alert alert--error">
+    <p v-if="isSelf" class="alert alert--error" role="alert">
       {{ tr(RESOURCE_KEYS.EMPLOYEE_DELETE_SELF_WARNING) }}
     </p>
 
-    <p v-if="error" class="field__error">{{ error }}</p>
+    <p v-if="error" class="alert alert--error" role="alert">{{ error }}</p>
 
     <div class="form__actions">
       <button type="button" class="btn btn--danger" :disabled="isSelf" @click="emit('confirm')">

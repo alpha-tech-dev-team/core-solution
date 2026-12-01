@@ -29,6 +29,7 @@ export const AUDIT_ACTION_KEYS = {
   secret_access_revoked: `${AUDIT_ACTION_KEY_PREFIX}_secret_access_revoked`,
   secret_list_viewed: `${AUDIT_ACTION_KEY_PREFIX}_secret_list_viewed`,
   secret_passwords_viewed: `${AUDIT_ACTION_KEY_PREFIX}_secret_passwords_viewed`,
+  credential_access_settings_updated: `${AUDIT_ACTION_KEY_PREFIX}_credential_access_settings_updated`,
 } as const
 
 export const AUDIT_SOURCE_KEYS = {

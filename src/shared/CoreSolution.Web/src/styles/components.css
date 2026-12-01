@@ -228,15 +228,15 @@
   color: var(--color-text-muted);
 }
 
-.table tbody tr {
-  cursor: pointer;
-}
-
 .table tbody tr:hover {
   background: var(--color-surface-muted);
 }
 
-.table tbody tr:focus-visible {
+.table--selectable tbody tr {
+  cursor: pointer;
+}
+
+.table--selectable tbody tr:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: -2px;
 }

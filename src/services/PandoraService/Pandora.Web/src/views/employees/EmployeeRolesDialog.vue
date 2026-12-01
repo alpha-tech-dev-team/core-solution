@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useTranslations } from '@shared/i18n/create-i18n'
+import ModalDialog from '@shared/components/ModalDialog.vue'
 import { RESOURCE_KEYS } from '@/constants/resource-keys'
 import { isAdminRole, PANDORA_ADMIN_ROLE } from '@/constants/roles'
 import type { Employee } from '@/models/employee'
 import type { EmployeeRolesPayload } from '@/models/employee-roles-payload'
-import ModalDialog from '@shared/components/ModalDialog.vue'
 
 const props = defineProps<{
   open: boolean
@@ -90,11 +90,11 @@ function save(): void {
       <input v-model="adminPassword" class="input" type="password" />
     </label>
 
-    <p v-if="losesOwnAccess" class="alert alert--error">
+    <p v-if="losesOwnAccess" class="alert alert--error" role="alert">
       {{ tr(RESOURCE_KEYS.EMPLOYEE_ROLES_SELF_WARNING) }}
     </p>
 
-    <p v-if="error" class="field__error">{{ error }}</p>
+    <p v-if="error" class="alert alert--error" role="alert">{{ error }}</p>
 
     <div class="form__actions">
       <button type="button" class="btn btn--primary" :disabled="!canSave" @click="save">

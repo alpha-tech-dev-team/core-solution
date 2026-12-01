@@ -1,18 +1,14 @@
 import { onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { useTranslations } from '@shared/i18n/create-i18n'
-import { SHARED_ROUTE_NAMES } from '@shared/constants/routes'
 import { useViewError } from '@shared/composables/use-view-error'
 import { SECRETS_PAGE_SIZE } from '@/constants/pagination'
-import { RESOURCE_KEYS } from '@/constants/resource-keys'
 import { validateSecretForm } from './validate-secret-form'
 import { useSecretForm } from './use-secret-form'
 import { useSecretsCrud } from './use-secrets-crud'
 import { useSecretsList } from './use-secrets-list'
 
 export function useSecretsView() {
-  const router = useRouter()
-  const { tr, trValidationMessage } = useTranslations()
+  const { trValidationMessage } = useTranslations()
   const { errorMessage, run } = useViewError()
 
   const pageSize = ref(SECRETS_PAGE_SIZE)
@@ -22,11 +18,7 @@ export function useSecretsView() {
   const list = useSecretsList(pageSize, total, showPasswords, run)
   const form = useSecretForm()
 
-  function confirmDelete(): boolean {
-    return window.confirm(tr(RESOURCE_KEYS.SECRETS_DELETE_CONFIRM))
-  }
-
-  const crud = useSecretsCrud(list, form, run, confirmDelete)
+  const crud = useSecretsCrud(list, form, run)
 
   async function save(): Promise<void> {
     const validationMessage = validateSecretForm({
@@ -42,10 +34,6 @@ export function useSecretsView() {
     }
 
     await crud.save()
-  }
-
-  function goHome(): void {
-    void router.push({ name: SHARED_ROUTE_NAMES.HOME })
   }
 
   onMounted(list.load)
@@ -71,8 +59,10 @@ export function useSecretsView() {
     closeForm: form.close,
     selectRow: list.select,
     editSelected: crud.editSelected,
-    deleteSelected: crud.deleteSelected,
+    requestDelete: crud.requestDelete,
+    isDeleteConfirmOpen: crud.isDeleteConfirmOpen,
+    confirmDelete: crud.confirmDelete,
+    cancelDelete: crud.cancelDelete,
     save,
-    goHome,
   }
 }
