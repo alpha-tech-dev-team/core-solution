@@ -20,20 +20,26 @@ export function useIncidentsList(
   const items = ref<IncidentItem[]>([])
   const page = ref(FIRST_PAGE)
   const isLoading = ref(false)
+  let latestRequest = 0
 
   const totalPages = computed(() => Math.max(FIRST_PAGE, Math.ceil(total.value / pageSize.value)))
 
   async function load(): Promise<void> {
+    const request = ++latestRequest
+    const targetPage = page.value
     isLoading.value = true
 
     try {
       await run(async () => {
-        let result = await fetchIncidents(page.value, pageSize.value)
+        let resolvedPage = targetPage
+        let result = await fetchIncidents(resolvedPage, pageSize.value)
 
-        while (result.items.length === 0 && result.total > 0 && page.value > FIRST_PAGE) {
-          page.value -= 1
-          result = await fetchIncidents(page.value, pageSize.value)
+        while (result.items.length === 0 && result.total > 0 && resolvedPage > FIRST_PAGE) {
+          resolvedPage -= 1
+          result = await fetchIncidents(resolvedPage, pageSize.value)
         }
+
+        if (request !== latestRequest) return
 
         items.value = result.items
         page.value = result.page
@@ -41,7 +47,9 @@ export function useIncidentsList(
         total.value = result.total
       })
     } finally {
-      isLoading.value = false
+      if (request === latestRequest) {
+        isLoading.value = false
+      }
     }
   }
 
