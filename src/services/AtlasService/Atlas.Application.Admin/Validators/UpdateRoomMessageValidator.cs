@@ -10,7 +10,10 @@ public sealed class UpdateRoomMessageValidator : AbstractValidator<UpdateRoomMes
     public UpdateRoomMessageValidator()
     {
         RuleFor(x => x.Name)
+            .Cascade(CascadeMode.Stop)
             .NotEmpty()
+            .WithErrorCode(nameof(ErrorCode.ValidationFailed))
+            .Must(name => !string.IsNullOrWhiteSpace(name))
             .WithErrorCode(nameof(ErrorCode.ValidationFailed))
             .MaximumLength(RoomLimits.NameMaxLength)
             .WithErrorCode(nameof(ErrorCode.ValidationFailed));
