@@ -53,5 +53,10 @@ public static class ApplicationExtensions
         }
 
         services.Replace(ServiceDescriptor.Scoped<IRequestHandler<SubmitPhoneMessage, Result<WorkflowResponse>>, SkipSubmitPhoneHandler>());
+        services.RemoveAll<SessionBehaviorOptions>();
+        services.AddSingleton(new SessionBehaviorOptions(AtlasConstants.InitialWorkflowStep, AtlasConstants.ServiceName)
+        {
+            AccessRecheckInterval = Timeout.InfiniteTimeSpan
+        });
     }
 }

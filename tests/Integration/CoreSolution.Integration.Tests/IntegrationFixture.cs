@@ -241,6 +241,16 @@ public sealed class IntegrationFixture : IAsyncLifetime
         await database.SaveChangesAsync();
     }
 
+    public async Task RemoveUserRolesAsync(string phone)
+    {
+        using var scope = _identity.Services.CreateScope();
+        var database = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var user = await database.Users.Include(item => item.UserRoles).SingleAsync(item => item.Phone == phone);
+        user.UserRoles.Clear();
+
+        await database.SaveChangesAsync();
+    }
+
     public HttpClient CreateIdentityHttpClient()
     {
         return _identity.CreateClient();
@@ -323,9 +333,11 @@ public sealed class IntegrationFixture : IAsyncLifetime
         return services.BuildServiceProvider();
     }
 
-    public async Task<ServiceProvider> CreateAtlasServiceProviderAsync(Action<IServiceCollection>? configureServices = null)
+    public async Task<ServiceProvider> CreateAtlasServiceProviderAsync(
+        Dictionary<string, string?>? extraConfiguration = null,
+        Action<IServiceCollection>? configureServices = null)
     {
-        var provider = CreateAtlasServiceProvider(configureServices: configureServices);
+        var provider = CreateAtlasServiceProvider(extraConfiguration, configureServices);
 
         if (!_atlasMigrated)
         {

@@ -1,3 +1,5 @@
+using Atlas.Application.Features.Incidents;
+using Atlas.Domain.Enums;
 using CoreSolution.Shared.Abstractions;
 using CoreSolution.Shared.TgBot.Abstractions;
 using CoreSolution.Shared.TgBot.BotHandlers;
@@ -34,6 +36,36 @@ public sealed class DevelopmentPhoneConfirmationSkipTests(IntegrationFixture fix
         Assert.NotNull(notifications.LastMessageText);
         Assert.DoesNotContain(PhoneRequestText, notifications.LastMessageText);
         Assert.False(notifications.LastMessageRequestedContact);
+    }
+
+    [Fact]
+    public async Task AuthorizedAction_AfterSkipActivation_KeepsSessionWithoutAccessRecheck()
+    {
+        const long telegramUserId = 8517;
+
+        await using var atlas = await fixture.CreateAtlasServiceProviderAsync(new Dictionary<string, string?>
+        {
+            ["PhoneConfirmation:Enabled"] = "false"
+        });
+
+        using var scope = atlas.CreateScope();
+        var notifications = new RecordingNotificationService();
+        var handler = new ContactBotHandler(
+            notifications,
+            scope.ServiceProvider.GetRequiredService<IMediator>(),
+            scope.ServiceProvider.GetRequiredService<IUserErrorMapper>());
+
+        await handler.HandleAsync(CreateStartUpdate(telegramUserId), CancellationToken.None);
+
+        var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+        var result = await mediator.Send(new IncidentWorkflowMessage(telegramUserId, 2, IncidentStepAction.Create));
+
+        Assert.True(result.IsSuccess);
+
+        var session = await scope.ServiceProvider.GetRequiredService<ISessionService>()
+            .GetSession(telegramUserId, CancellationToken.None);
+
+        Assert.NotNull(session);
     }
 
     private static Update CreateStartUpdate(long telegramUserId)
