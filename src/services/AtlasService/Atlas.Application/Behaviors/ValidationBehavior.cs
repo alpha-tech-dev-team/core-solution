@@ -1,4 +1,5 @@
 using Atlas.Domain.Enums;
+using Atlas.Domain.Localization;
 using CoreSolution.Shared.Results;
 using FluentValidation;
 using MediatR;
@@ -33,9 +34,10 @@ public sealed class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<
 
         if (errors.Count > 0)
         {
-            var errorCode = errors
-                .Select(error => error.ErrorCode)
-                .FirstOrDefault(code => !string.IsNullOrWhiteSpace(code))
+            var codes = errors.Select(error => error.ErrorCode).ToList();
+
+            var errorCode = codes.FirstOrDefault(code => !string.IsNullOrWhiteSpace(code) && AtlasErrorTextKeys.ByErrorCode.ContainsKey(code))
+                ?? codes.FirstOrDefault(code => !string.IsNullOrWhiteSpace(code) && Enum.IsDefined(typeof(ErrorCode), code))
                 ?? nameof(ErrorCode.ValidationFailed);
 
             return ResultFactory.Failure<TResponse>(errorCode);

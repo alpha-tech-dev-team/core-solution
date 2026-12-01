@@ -30,4 +30,5 @@ public enum ErrorCode
     Conflict,
     MalformedRequest,
     InternalError
+    NotificationDeliveryFailed
 }

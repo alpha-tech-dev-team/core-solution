@@ -22,6 +22,8 @@ public sealed class PhoneConfirmationService : IPhoneConfirmationService
 
     public async Task<string?> ConfirmAsync(long telegramUserId, string? phone, string initialStep, CancellationToken cancellationToken)
     {
+        var session = _sessionFactory.Create(telegramUserId, initialStep);
+
         if (phone is not null)
         {
             var error = await _identityClient.ActivateUser(telegramUserId, PhoneNumbers.Normalize(phone), cancellationToken);
@@ -30,9 +32,11 @@ public sealed class PhoneConfirmationService : IPhoneConfirmationService
             {
                 return error;
             }
+
+            session.AccessCheckedAt = DateTime.UtcNow;
         }
 
-        await _sessionService.SaveSession(_sessionFactory.Create(telegramUserId, initialStep), cancellationToken);
+        await _sessionService.SaveSession(session, cancellationToken);
 
         return null;
     }
