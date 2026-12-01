@@ -17,7 +17,10 @@ public sealed class IncidentNotifier : IIncidentNotifier
     {
         foreach (var chunk in Split(text))
         {
-            if (string.IsNullOrWhiteSpace(chunk)) continue;
+            if (string.IsNullOrWhiteSpace(chunk))
+            {
+                continue;
+            }
 
             await _client.SendMessage(
                 chatId: chatId,

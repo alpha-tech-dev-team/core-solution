@@ -48,7 +48,7 @@ public sealed class NotificationBotClientRegistrationTests
     }
 
     [Fact]
-    public static async Task AddBotInfrastructure_Atlas_IncidentNotifier_SplitsLongTextWithinTelegramLimit()
+    public static async Task AddBotInfrastructure_Atlas_IncidentNotifier_SendsOnlyNonEmptyChunksWithinTelegramLimit()
     {
         var services = CreateServices();
         var botClient = new RecordingTelegramBotClient();
