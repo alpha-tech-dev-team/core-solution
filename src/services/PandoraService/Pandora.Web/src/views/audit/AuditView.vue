@@ -5,6 +5,7 @@ import PaginationNav from '@shared/components/PaginationNav.vue'
 import AppHeader from '@/components/AppHeader.vue'
 import { AUDIT_SORT_FIELDS } from '@/constants/audit'
 import { RESOURCE_KEYS } from '@/constants/resource-keys'
+import { useAuditExport } from './use-audit-export'
 import { useAuditView } from './use-audit-view'
 
 const { tr } = useTranslations()
@@ -31,6 +32,16 @@ const {
   auditSourceLabel,
   actorName,
 } = audit
+
+const auditExport = useAuditExport({
+  query,
+  tooManyMatches,
+  actionLabel: auditActionLabel,
+  sourceLabel: auditSourceLabel,
+  actorName,
+})
+
+const { exportEntries, exportLabel, exportError, canExport } = auditExport
 </script>
 
 <template>
@@ -64,7 +75,17 @@ const {
             </option>
           </select>
         </label>
+        <button
+          type="button"
+          class="btn btn--ghost audit__export"
+          :disabled="!canExport"
+          @click="exportEntries()"
+        >
+          {{ exportLabel }}
+        </button>
       </div>
+
+      <p v-if="exportError" class="alert alert--error" role="alert">{{ exportError }}</p>
 
       <p v-if="tooManyMatches" class="alert alert--error" role="alert">
         {{ tr(RESOURCE_KEYS.AUDIT_TOO_MANY_MATCHES) }}
@@ -176,6 +197,10 @@ const {
 
 .audit__search {
   flex: 1 1 240px;
+}
+
+.audit__export {
+  margin-left: auto;
 }
 
 .audit__sort {

@@ -14,6 +14,8 @@ export const AUDIT_SEARCH_DEBOUNCE_MS = 300
 export const AUDIT_LIVE_REFRESH_DEBOUNCE_MS = 300
 export const AUDIT_LIVE_RECONNECT_DELAY_MS = 5_000
 export const AUDIT_MAX_NAME_MATCH_IDS = 50
+export const AUDIT_EXPORT_PAGE_SIZE = 100
+export const AUDIT_EXPORT_FILENAME_PREFIX = 'audit'
 
 export const AUDIT_ACTION_KEY_PREFIX = 'audit_action'
 export const AUDIT_SOURCE_KEY_PREFIX = 'audit_source'

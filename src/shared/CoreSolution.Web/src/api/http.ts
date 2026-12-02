@@ -17,4 +17,5 @@ export const HTTP_STATUS = {
 
 export const MIME_TYPE = {
   JSON: 'application/json',
+  CSV: 'text/csv;charset=utf-8',
 } as const

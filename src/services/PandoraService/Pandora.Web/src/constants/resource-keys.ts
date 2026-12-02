@@ -71,6 +71,9 @@ export const RESOURCE_KEYS = {
   AUDIT_PAGE_PREV: 'audit_page_prev',
   AUDIT_PAGE_NEXT: 'audit_page_next',
   AUDIT_PAGE_INFO: 'audit_page_info',
+  AUDIT_EXPORT: 'audit_export',
+  AUDIT_EXPORTING: 'audit_exporting',
+  AUDIT_EXPORT_ERROR: 'audit_export_error',
 
   SECRETS_TITLE: 'secrets_title',
   SECRETS_ADD: 'secrets_add',
