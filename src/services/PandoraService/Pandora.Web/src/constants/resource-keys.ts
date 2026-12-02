@@ -3,7 +3,13 @@ import { SHARED_RESOURCE_KEYS } from '@shared/constants/resource-keys'
 export const RESOURCE_KEYS = {
   ...SHARED_RESOURCE_KEYS,
 
+  NAV_MAIN: 'nav_main',
   NAV_SECRETS: 'nav_secrets',
+
+  HOME_EMPLOYEES_HINT: 'home_employees_hint',
+  HOME_SECRETS_HINT: 'home_secrets_hint',
+  HOME_SETTINGS_HINT: 'home_settings_hint',
+  HOME_AUDIT_HINT: 'home_audit_hint',
 
   EMPLOYEES_TITLE: 'employees_title',
   EMPLOYEES_EMPTY: 'employees_empty',
@@ -19,6 +25,8 @@ export const RESOURCE_KEYS = {
   EMPLOYEE_UNBLOCK: 'employee_unblock',
   EMPLOYEE_DELETE: 'employee_delete',
   EMPLOYEE_RESTORE: 'employee_restore',
+  EMPLOYEES_HINT_SELECT: 'employees_hint_select',
+  EMPLOYEES_HINT_SELF: 'employees_hint_self',
   EMPLOYEES_INCLUDE_ARCHIVED: 'employees_include_archived',
   EMPLOYEE_DELETE_TITLE: 'employee_delete_title',
   EMPLOYEE_DELETE_QUESTION: 'employee_delete_question',
@@ -58,11 +66,15 @@ export const RESOURCE_KEYS = {
   AUDIT_COLUMN_SOURCE: 'audit_column_source',
   AUDIT_EMPTY: 'audit_empty',
   AUDIT_SEARCH_PLACEHOLDER: 'audit_search_placeholder',
+  AUDIT_SEARCH_LABEL: 'audit_search_label',
   AUDIT_TOO_MANY_MATCHES: 'audit_too_many_matches',
   AUDIT_FILTER_ALL: 'audit_filter_all',
   AUDIT_PAGE_PREV: 'audit_page_prev',
   AUDIT_PAGE_NEXT: 'audit_page_next',
   AUDIT_PAGE_INFO: 'audit_page_info',
+  AUDIT_EXPORT: 'audit_export',
+  AUDIT_EXPORTING: 'audit_exporting',
+  AUDIT_EXPORT_ERROR: 'audit_export_error',
 
   SECRETS_TITLE: 'secrets_title',
   SECRETS_ADD: 'secrets_add',

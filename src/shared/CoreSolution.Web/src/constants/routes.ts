@@ -1,5 +1,6 @@
 export const ROUTE_META_KEY = {
   REQUIRES_AUTH: 'requiresAuth',
+  TITLE: 'titleKey',
 } as const
 
 export const SHARED_ROUTES = {

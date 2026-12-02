@@ -14,6 +14,8 @@ export const AUDIT_SEARCH_DEBOUNCE_MS = 300
 export const AUDIT_LIVE_REFRESH_DEBOUNCE_MS = 300
 export const AUDIT_LIVE_RECONNECT_DELAY_MS = 5_000
 export const AUDIT_MAX_NAME_MATCH_IDS = 50
+export const AUDIT_EXPORT_PAGE_SIZE = 100
+export const AUDIT_EXPORT_FILENAME_PREFIX = 'audit'
 
 export const AUDIT_ACTION_KEY_PREFIX = 'audit_action'
 export const AUDIT_SOURCE_KEY_PREFIX = 'audit_source'
@@ -29,6 +31,7 @@ export const AUDIT_ACTION_KEYS = {
   secret_access_revoked: `${AUDIT_ACTION_KEY_PREFIX}_secret_access_revoked`,
   secret_list_viewed: `${AUDIT_ACTION_KEY_PREFIX}_secret_list_viewed`,
   secret_passwords_viewed: `${AUDIT_ACTION_KEY_PREFIX}_secret_passwords_viewed`,
+  credential_access_settings_updated: `${AUDIT_ACTION_KEY_PREFIX}_credential_access_settings_updated`,
 } as const
 
 export const AUDIT_SOURCE_KEYS = {

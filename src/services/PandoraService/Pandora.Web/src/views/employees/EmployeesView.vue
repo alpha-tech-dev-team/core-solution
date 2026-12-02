@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import LogoutButton from '@shared/components/LogoutButton.vue'
 import { useTranslations } from '@shared/i18n/create-i18n'
 import { LOADING_PLACEHOLDER } from '@shared/constants/ui'
+import PaginationNav from '@shared/components/PaginationNav.vue'
+import AppHeader from '@/components/AppHeader.vue'
 import { EMPLOYEE_STATUS } from '@/constants/employee-status'
 import { RESOURCE_KEYS } from '@/constants/resource-keys'
-import { ROUTE_NAMES } from '@/constants/routes'
-import PaginationNav from '@shared/components/PaginationNav.vue'
 import { useEmployeesView } from './use-employees-view'
 import EmployeeDeleteDialog from './EmployeeDeleteDialog.vue'
 import EmployeeFormDialog from './EmployeeFormDialog.vue'
@@ -19,6 +18,7 @@ const {
   selectedEmployeeId,
   formatEmployeeFullName,
   isSelf,
+  hintKey,
   select,
   goToPage,
   toggleBlock,
@@ -56,20 +56,13 @@ const { tr, trStatus } = useTranslations()
 
 <template>
   <div class="page">
-    <header class="page__header">
-      <h1>{{ tr(RESOURCE_KEYS.EMPLOYEES_TITLE) }}</h1>
-      <nav class="page__nav">
-        <RouterLink class="btn btn--ghost btn--sm" :to="{ name: ROUTE_NAMES.HOME }">
-          {{ tr(RESOURCE_KEYS.NAV_HOME) }}
-        </RouterLink>
-        <LogoutButton />
-      </nav>
-    </header>
+    <AppHeader :title="tr(RESOURCE_KEYS.EMPLOYEES_TITLE)" />
 
     <main class="page__body">
       <p
         v-if="errorMessage && !isFormOpen && !isRolesOpen && !isSecretsOpen"
         class="alert alert--error"
+        role="alert"
       >
         {{ errorMessage }}
       </p>
@@ -100,6 +93,11 @@ const { tr, trStatus } = useTranslations()
               isSelf(selectedEmployee) ||
               selectedEmployee.status === EMPLOYEE_STATUS.ARCHIVED
             "
+            :title="
+              selectedEmployee?.status === EMPLOYEE_STATUS.BLOCKED
+                ? tr(RESOURCE_KEYS.EMPLOYEE_UNBLOCK)
+                : tr(RESOURCE_KEYS.EMPLOYEE_BLOCK)
+            "
             @click="toggleBlock()"
           >
             {{
@@ -111,6 +109,7 @@ const { tr, trStatus } = useTranslations()
           <button
             class="btn btn--ghost"
             :disabled="selectedEmployee?.status !== EMPLOYEE_STATUS.ARCHIVED"
+            :title="tr(RESOURCE_KEYS.EMPLOYEE_RESTORE)"
             @click="restore()"
           >
             {{ tr(RESOURCE_KEYS.EMPLOYEE_RESTORE) }}
@@ -122,6 +121,7 @@ const { tr, trStatus } = useTranslations()
               isSelf(selectedEmployee) ||
               selectedEmployee.status === EMPLOYEE_STATUS.ARCHIVED
             "
+            :title="tr(RESOURCE_KEYS.EMPLOYEE_DELETE)"
             @click="openDelete()"
           >
             {{ tr(RESOURCE_KEYS.EMPLOYEE_DELETE) }}
@@ -143,12 +143,14 @@ const { tr, trStatus } = useTranslations()
         </div>
       </div>
 
+      <p v-if="hintKey" class="text-muted" role="status">{{ tr(hintKey) }}</p>
+
       <p v-if="employeesStore.isLoading" class="text-muted">{{ LOADING_PLACEHOLDER }}</p>
       <p v-else-if="employeesStore.employees.length === 0" class="text-muted">
         {{ tr(RESOURCE_KEYS.EMPLOYEES_EMPTY) }}
       </p>
 
-      <table v-else class="table">
+      <table v-else class="table table--selectable">
         <thead>
           <tr>
             <th>{{ tr(RESOURCE_KEYS.EMPLOYEE_NAME) }}</th>

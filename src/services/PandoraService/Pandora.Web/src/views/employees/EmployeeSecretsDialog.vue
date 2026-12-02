@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { useTranslations } from '@shared/i18n/create-i18n'
 import { LOADING_PLACEHOLDER } from '@shared/constants/ui'
+import ModalDialog from '@shared/components/ModalDialog.vue'
+import PaginationNav from '@shared/components/PaginationNav.vue'
 import { RESOURCE_KEYS } from '@/constants/resource-keys'
 import { formatEmployeeFullName } from '@/models/employee'
 import type { Employee } from '@/models/employee'
 import type { EmployeeSecret } from '@/models/employee-secret'
-import ModalDialog from '@shared/components/ModalDialog.vue'
-import PaginationNav from '@shared/components/PaginationNav.vue'
 
 const props = defineProps<{
   open: boolean
@@ -80,7 +80,7 @@ function hasTelegram(): boolean {
       @change="emit('pageChange', $event)"
     />
 
-    <p v-if="error" class="field__error">{{ error }}</p>
+    <p v-if="error" class="alert alert--error" role="alert">{{ error }}</p>
 
     <div class="form__actions">
       <button type="button" class="btn btn--ghost" @click="emit('close')">

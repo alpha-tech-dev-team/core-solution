@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import LogoutButton from '@shared/components/LogoutButton.vue'
 import { useTranslations } from '@shared/i18n/create-i18n'
 import { LOADING_PLACEHOLDER } from '@shared/constants/ui'
-import { RESOURCE_KEYS } from '@/constants/resource-keys'
 import PaginationNav from '@shared/components/PaginationNav.vue'
+import ModalDialog from '@shared/components/ModalDialog.vue'
+import AppHeader from '@/components/AppHeader.vue'
+import { RESOURCE_KEYS } from '@/constants/resource-keys'
 import { useSecretsView } from './use-secrets-view'
 
 const page = useSecretsView()
@@ -30,28 +31,21 @@ const {
   closeForm,
   selectRow,
   editSelected,
-  deleteSelected,
+  requestDelete,
   save,
-  goHome,
+  isDeleteConfirmOpen,
+  confirmDelete,
+  cancelDelete,
 } = page
 </script>
 
 <template>
   <div class="page">
-    <header class="page__header">
-      <h1>{{ tr(RESOURCE_KEYS.APP_TITLE) }}</h1>
-      <nav class="page__nav">
-        <button class="btn btn--ghost btn--sm" @click="goHome">
-          {{ tr(RESOURCE_KEYS.NAV_HOME) }}
-        </button>
-      </nav>
-      <LogoutButton />
-    </header>
+    <AppHeader :title="tr(RESOURCE_KEYS.SECRETS_TITLE)" />
 
     <main class="page__body">
       <div class="toolbar">
         <div class="toolbar__group">
-          <h2>{{ tr(RESOURCE_KEYS.SECRETS_TITLE) }}</h2>
           <label class="checkbox">
             <input type="checkbox" :checked="showPasswords" @change="togglePasswords" />
             {{ tr(RESOURCE_KEYS.SECRETS_SHOW_PASSWORDS) }}
@@ -64,7 +58,7 @@ const {
           <button class="btn btn--ghost" :disabled="selectedItem === null" @click="editSelected">
             {{ tr(RESOURCE_KEYS.SECRETS_EDIT) }}
           </button>
-          <button class="btn btn--danger" :disabled="selectedItem === null" @click="deleteSelected">
+          <button class="btn btn--danger" :disabled="selectedItem === null" @click="requestDelete">
             {{ tr(RESOURCE_KEYS.SECRETS_DELETE) }}
           </button>
         </div>
@@ -98,14 +92,14 @@ const {
         </div>
       </form>
 
-      <p v-if="errorMessage" class="alert alert--error">{{ errorMessage }}</p>
+      <p v-if="errorMessage" class="alert alert--error" role="alert">{{ errorMessage }}</p>
       <p v-if="isLoading" class="text-muted">{{ LOADING_PLACEHOLDER }}</p>
 
       <p v-else-if="secrets.length === 0" class="text-muted">
         {{ tr(RESOURCE_KEYS.SECRETS_EMPTY) }}
       </p>
 
-      <table v-else class="table">
+      <table v-else class="table table--selectable">
         <thead>
           <tr>
             <th>{{ tr(RESOURCE_KEYS.SECRETS_FIELD_NAME) }}</th>
@@ -117,8 +111,12 @@ const {
           <tr
             v-for="item in secrets"
             :key="item.id"
+            tabindex="0"
+            :aria-current="item.id === selectedId ? 'true' : undefined"
             :class="{ 'table__row--selected': item.id === selectedId }"
             @click="selectRow(item)"
+            @keydown.enter.prevent="selectRow(item)"
+            @keydown.space.prevent="selectRow(item)"
           >
             <td>{{ item.name }}</td>
             <td>{{ item.username }}</td>
@@ -126,6 +124,23 @@ const {
           </tr>
         </tbody>
       </table>
+
+      <ModalDialog
+        :open="isDeleteConfirmOpen"
+        :title="tr(RESOURCE_KEYS.SECRETS_DELETE)"
+        @close="cancelDelete"
+      >
+        <p>{{ tr(RESOURCE_KEYS.SECRETS_DELETE_CONFIRM) }}</p>
+
+        <div class="form__actions">
+          <button type="button" class="btn btn--danger" @click="confirmDelete">
+            {{ tr(RESOURCE_KEYS.SECRETS_DELETE) }}
+          </button>
+          <button type="button" class="btn btn--ghost" @click="cancelDelete">
+            {{ tr(RESOURCE_KEYS.SECRETS_CANCEL) }}
+          </button>
+        </div>
+      </ModalDialog>
 
       <PaginationNav
         :page="currentPage"
