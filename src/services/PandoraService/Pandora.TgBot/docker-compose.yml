@@ -157,6 +157,7 @@ services:
       - Database__ConnectionString=Host=pandora-postgres;Port=5432;Database=${POSTGRES_DB:-alphadev_pandora};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD}
       - Database__RedisConnection=pandora-redis:6379
       - Identity__BaseUrl=${IDENTITY_BASE_URL:-http://host.docker.internal:5257}
+      - Identity__ServiceApiKey=${IDENTITY_SERVICE_API_KEY:?IDENTITY_SERVICE_API_KEY is required}
       - Pandora__Secrets__UseMock=${SECRETS_USE_MOCK:-false}
       - Pandora__Vaultwarden__BaseUrl=http://bw-gateway:8087
     extra_hosts:
