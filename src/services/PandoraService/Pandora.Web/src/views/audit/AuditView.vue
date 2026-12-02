@@ -50,13 +50,16 @@ const { exportEntries, exportLabel, exportError, canExport } = auditExport
 
     <main class="page__body">
       <div class="toolbar audit__filters">
-        <input
-          v-model="query.search"
-          class="input audit__search"
-          type="search"
-          :placeholder="tr(RESOURCE_KEYS.AUDIT_SEARCH_PLACEHOLDER)"
-          @input="onSearchInput"
-        />
+        <label class="field audit__search">
+          <span class="field__label">{{ tr(RESOURCE_KEYS.AUDIT_SEARCH_LABEL) }}</span>
+          <input
+            v-model="query.search"
+            class="input"
+            type="search"
+            :placeholder="tr(RESOURCE_KEYS.AUDIT_SEARCH_PLACEHOLDER)"
+            @input="onSearchInput"
+          />
+        </label>
         <label class="field">
           <span class="field__label">{{ tr(RESOURCE_KEYS.AUDIT_COLUMN_ACTION) }}</span>
           <select v-model="query.action" class="input" @change="applyFilters">
