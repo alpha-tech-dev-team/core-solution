@@ -21,6 +21,8 @@
   "employee_delete_question": "Archive employee {0}?",
   "employee_delete_self_warning": "This is your own account: it cannot be archived.",
   "employee_restore": "Restore",
+  "employees_hint_select": "Select an employee in the table to make changes.",
+  "employees_hint_self": "This is your own account: blocking and archiving are unavailable.",
   "employees_include_archived": "Show archived",
   "employee_add": "Add employee",
   "employee_edit": "Edit",

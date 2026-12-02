@@ -1,9 +1,10 @@
 import { computed, onMounted, ref } from 'vue'
 import { useViewError } from '@shared/composables/use-view-error'
 import { useAuthStore } from '@shared/app/app-session'
+import { FIRST_PAGE } from '@shared/constants/pagination'
 import { useEmployeesStore } from '@/stores/employees'
 import { EMPLOYEE_STATUS } from '@/constants/employee-status'
-import { FIRST_PAGE } from '@shared/constants/pagination'
+import { RESOURCE_KEYS } from '@/constants/resource-keys'
 import { formatEmployeeFullName } from '@/models/employee'
 import type { Employee } from '@/models/employee'
 import { useEmployeeDelete } from './use-employee-delete'
@@ -24,6 +25,14 @@ export function useEmployeesView() {
   )
 
   const getSelected = () => selectedEmployee.value
+
+  const hintKey = computed<string>(() => {
+    if (employeesStore.employees.length === 0) return ''
+    if (selectedEmployee.value === null) return RESOURCE_KEYS.EMPLOYEES_HINT_SELECT
+    if (isSelf(selectedEmployee.value)) return RESOURCE_KEYS.EMPLOYEES_HINT_SELF
+
+    return ''
+  })
 
   const form = useEmployeeForm(employeesStore, run, clearError)
   const roles = useEmployeeRoles(employeesStore, run, clearError, getSelected)
@@ -86,6 +95,7 @@ export function useEmployeesView() {
     selectedEmployeeId,
     formatEmployeeFullName,
     isSelf,
+    hintKey,
     select,
     goToPage,
     toggleBlock,

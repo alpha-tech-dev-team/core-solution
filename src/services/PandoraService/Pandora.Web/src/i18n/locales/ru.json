@@ -21,6 +21,8 @@
   "employee_delete_question": "Перенести сотрудника {0} в архив?",
   "employee_delete_self_warning": "Это ваша учётная запись: перенести её в архив нельзя.",
   "employee_restore": "Восстановить",
+  "employees_hint_select": "Чтобы изменить сотрудника, выберите его в таблице.",
+  "employees_hint_self": "Это ваша учётная запись: блокировка и перенос в архив недоступны.",
   "employees_include_archived": "Показать архив",
   "employee_add": "Добавить сотрудника",
   "employee_edit": "Изменить",

@@ -18,6 +18,7 @@ const {
   selectedEmployeeId,
   formatEmployeeFullName,
   isSelf,
+  hintKey,
   select,
   goToPage,
   toggleBlock,
@@ -92,6 +93,11 @@ const { tr, trStatus } = useTranslations()
               isSelf(selectedEmployee) ||
               selectedEmployee.status === EMPLOYEE_STATUS.ARCHIVED
             "
+            :title="
+              selectedEmployee?.status === EMPLOYEE_STATUS.BLOCKED
+                ? tr(RESOURCE_KEYS.EMPLOYEE_UNBLOCK)
+                : tr(RESOURCE_KEYS.EMPLOYEE_BLOCK)
+            "
             @click="toggleBlock()"
           >
             {{
@@ -103,6 +109,7 @@ const { tr, trStatus } = useTranslations()
           <button
             class="btn btn--ghost"
             :disabled="selectedEmployee?.status !== EMPLOYEE_STATUS.ARCHIVED"
+            :title="tr(RESOURCE_KEYS.EMPLOYEE_RESTORE)"
             @click="restore()"
           >
             {{ tr(RESOURCE_KEYS.EMPLOYEE_RESTORE) }}
@@ -114,6 +121,7 @@ const { tr, trStatus } = useTranslations()
               isSelf(selectedEmployee) ||
               selectedEmployee.status === EMPLOYEE_STATUS.ARCHIVED
             "
+            :title="tr(RESOURCE_KEYS.EMPLOYEE_DELETE)"
             @click="openDelete()"
           >
             {{ tr(RESOURCE_KEYS.EMPLOYEE_DELETE) }}
@@ -134,6 +142,8 @@ const { tr, trStatus } = useTranslations()
           </button>
         </div>
       </div>
+
+      <p v-if="hintKey" class="text-muted" role="status">{{ tr(hintKey) }}</p>
 
       <p v-if="employeesStore.isLoading" class="text-muted">{{ LOADING_PLACEHOLDER }}</p>
       <p v-else-if="employeesStore.employees.length === 0" class="text-muted">

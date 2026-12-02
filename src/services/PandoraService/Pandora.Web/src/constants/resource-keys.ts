@@ -25,6 +25,8 @@ export const RESOURCE_KEYS = {
   EMPLOYEE_UNBLOCK: 'employee_unblock',
   EMPLOYEE_DELETE: 'employee_delete',
   EMPLOYEE_RESTORE: 'employee_restore',
+  EMPLOYEES_HINT_SELECT: 'employees_hint_select',
+  EMPLOYEES_HINT_SELF: 'employees_hint_self',
   EMPLOYEES_INCLUDE_ARCHIVED: 'employees_include_archived',
   EMPLOYEE_DELETE_TITLE: 'employee_delete_title',
   EMPLOYEE_DELETE_QUESTION: 'employee_delete_question',
