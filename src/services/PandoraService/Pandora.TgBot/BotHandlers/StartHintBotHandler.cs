@@ -1,7 +1,7 @@
-using CoreSolution.Shared.Abstractions;
-using CoreSolution.Shared.Constants;
 using CoreSolution.Shared.TgBot.Abstractions;
-using Pandora.Domain.Constants.Localization;
+using CoreSolution.Shared.TgBot.Extensions;
+using MediatR;
+using Pandora.TgBot.Application.Features.StartHint;
 using Telegram.Bot.Types;
 
 namespace Pandora.TgBot.BotHandlers;
@@ -9,14 +9,17 @@ namespace Pandora.TgBot.BotHandlers;
 public sealed class StartHintBotHandler : IBotHandler
 {
     private readonly ITelegramNotificationService _telegramNotificationService;
-    private readonly ILocalizer _localizer;
+    private readonly IMediator _mediator;
+    private readonly IUserErrorMapper _userErrorMapper;
 
     public StartHintBotHandler(
         ITelegramNotificationService telegramNotificationService,
-        ILocalizer localizer)
+        IMediator mediator,
+        IUserErrorMapper userErrorMapper)
     {
         _telegramNotificationService = telegramNotificationService;
-        _localizer = localizer;
+        _mediator = mediator;
+        _userErrorMapper = userErrorMapper;
     }
 
     public bool CanHandle(Update update)
@@ -26,16 +29,17 @@ public sealed class StartHintBotHandler : IBotHandler
 
     public async Task HandleAsync(Update update, CancellationToken cancellationToken)
     {
-        if (update.Message is not { Chat.Id: long telegramUserId })
+        if (update.Message is not { Chat.Id: long tgUserId, MessageId: int messageId })
         {
             return;
         }
 
-        var text = _localizer.GetPhrase(LocalizationConstants.IdleStateName, LocalizationKeysConstants.Idle.StartHint);
+        var result = await _mediator.Send(new ShowStartHintMessage(tgUserId, messageId), cancellationToken);
 
         await _telegramNotificationService.SendMessageAsync(
-            telegramUserId,
-            text,
-            cancellationToken: cancellationToken);
+            tgUserId,
+            result.GetUserText(_userErrorMapper),
+            result.ToTelegramMarkup(),
+            cancellationToken);
     }
 }

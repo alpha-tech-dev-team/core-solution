@@ -1,8 +1,10 @@
-using CoreSolution.Shared.Abstractions;
 using CoreSolution.Shared.Enums;
+using CoreSolution.Shared.Models;
+using CoreSolution.Shared.Results;
 using CoreSolution.Shared.TgBot.Abstractions;
 using CoreSolution.Shared.TgBot.BotHandlers;
 using CoreSolution.Shared.TgBot.DependencyInjection;
+using MediatR;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Pandora.TgBot;
@@ -15,25 +17,27 @@ namespace CoreSolution.Integration.Tests.PandoraTests;
 
 public sealed class StartHintBotHandlerTests
 {
+    private const long TelegramUserId = 1001;
+
     [Fact]
-    public void Warning_CanHandle_PlainTextMessage()
+    public void CanHandle_PlainTextMessage_ReturnsTrue()
     {
-        var handler = CreateHandler(new RecordingNotificationService(), new StubLocalizer("подсказка"));
+        var handler = CreateHandler(new RecordingNotificationService());
 
         Assert.True(handler.CanHandle(CreateTextUpdate("привет")));
     }
 
     [Fact]
-    public void StartHint_CanHandle_IgnoresCallbackQuery()
+    public void CanHandle_CallbackQuery_ReturnsFalse()
     {
-        var handler = CreateHandler(new RecordingNotificationService(), new StubLocalizer("подсказка"));
+        var handler = CreateHandler(new RecordingNotificationService());
 
         var update = new Update
         {
             CallbackQuery = new CallbackQuery
             {
                 Data = "service:1",
-                Message = new Message { Chat = new Chat { Id = 1001 } }
+                Message = new Message { Chat = new Chat { Id = TelegramUserId } }
             }
         };
 
@@ -41,30 +45,51 @@ public sealed class StartHintBotHandlerTests
     }
 
     [Fact]
-    public async Task StartHint_RepliesWithCommandHint()
+    public async Task Handle_TextMessage_SendsStartHint()
     {
         var notifications = new RecordingNotificationService();
-        var handler = CreateHandler(notifications, new StubLocalizer("Чтобы начать работу, отправьте команду /start."));
+        var handler = CreateHandler(notifications, Success("подсказка"));
 
         await handler.HandleAsync(CreateTextUpdate("привет"), CancellationToken.None);
 
-        Assert.Equal(1001, notifications.LastChatId);
-        Assert.Equal("Чтобы начать работу, отправьте команду /start.", notifications.LastText);
+        Assert.Equal(TelegramUserId, notifications.LastChatId);
+        Assert.Equal("подсказка", notifications.LastText);
         Assert.Null(notifications.LastMarkup);
     }
 
     [Fact]
-    public void BotHandlers_KeepContactHandlerFirstAndRegisterStartHint()
+    public async Task Handle_FailedResult_SendsMappedError()
     {
-        var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["Telegram:BotToken"] = "123456:pandora-handler-priority-token"
-            })
-            .Build();
+        var notifications = new RecordingNotificationService();
+        var mediator = new StubMediator(Result<WorkflowResponse>.Failure("UnexpectedError"));
+        var handler = CreateHandler(notifications, mediator, new StubErrorMapper("текст ошибки"));
 
+        await handler.HandleAsync(CreateTextUpdate("привет"), CancellationToken.None);
+
+        Assert.Equal("текст ошибки", notifications.LastText);
+    }
+
+    [Fact]
+    public void CanHandle_StartCommand_ContactHandlerMatchesFirst()
+    {
+        var handler = CreateHandler(new RecordingNotificationService());
+        var startUpdate = CreateTextUpdate("/start");
+
+        Assert.True(new ContactBotHandler(null!, null!, null!).CanHandle(startUpdate));
+        Assert.True(handler.CanHandle(startUpdate));
+    }
+
+    [Fact]
+    public void BotHandlers_ContactHandlerRegisteredFirst()
+    {
         var services = new ServiceCollection();
-        services.AddTelegramBot(configuration);
+        services.AddTelegramBot(
+            new ConfigurationBuilder()
+                .AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    ["Telegram:BotToken"] = "123456:pandora-handler-priority-token"
+                })
+                .Build());
         services.AddBotHandlers<AssemblyMarker>();
 
         var handlers = services
@@ -78,36 +103,6 @@ public sealed class StartHintBotHandlerTests
     }
 
     [Fact]
-    public void StartCommand_IsClaimedByContactHandlerBeforeStartHint()
-    {
-        var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["Telegram:BotToken"] = "123456:pandora-handler-priority-token"
-            })
-            .Build();
-
-        var services = new ServiceCollection();
-        services.AddTelegramBot(configuration);
-        services.AddBotHandlers<AssemblyMarker>();
-
-        var handlers = services
-            .Where(descriptor => descriptor.ServiceType == typeof(IBotHandler))
-            .Select(descriptor => descriptor.ImplementationType)
-            .ToList();
-
-        var startUpdate = CreateTextUpdate("/start");
-
-        var contactIndex = handlers.IndexOf(typeof(ContactBotHandler));
-        var startHintIndex = handlers.IndexOf(typeof(StartHintBotHandler));
-
-        Assert.True(contactIndex >= 0);
-        Assert.True(startHintIndex > contactIndex);
-        Assert.True(new ContactBotHandler(null!, null!, null!).CanHandle(startUpdate));
-        Assert.True(new StartHintBotHandler(null!, null!).CanHandle(startUpdate));
-    }
-
-    [Fact]
     public void StartHint_Phrase_ExistsInResource()
     {
         var localizer = new CoreSolution.Shared.Infrastructure.Localization.Localizer(
@@ -116,18 +111,36 @@ public sealed class StartHintBotHandlerTests
             new CoreSolution.Shared.Infrastructure.Sessions.RequestContext());
 
         var phrase = localizer.GetPhrase(
-            CoreSolution.Shared.Constants.LocalizationConstants.IdleStateName,
+            nameof(Pandora.Domain.Enums.WorkflowStep.Idle),
             Pandora.Domain.Constants.Localization.LocalizationKeysConstants.Idle.StartHint,
             Language.Ru);
 
         Assert.Equal("Чтобы начать работу, отправьте команду /start.", phrase);
     }
 
+    private static StartHintBotHandler CreateHandler(ITelegramNotificationService notifications)
+    {
+        return CreateHandler(notifications, Success("подсказка"));
+    }
+
     private static StartHintBotHandler CreateHandler(
         ITelegramNotificationService notifications,
-        ILocalizer localizer)
+        Result<WorkflowResponse> response)
     {
-        return new StartHintBotHandler(notifications, localizer);
+        return CreateHandler(notifications, new StubMediator(response), new StubErrorMapper());
+    }
+
+    private static StartHintBotHandler CreateHandler(
+        ITelegramNotificationService notifications,
+        IMediator mediator,
+        IUserErrorMapper errorMapper)
+    {
+        return new StartHintBotHandler(notifications, mediator, errorMapper);
+    }
+
+    private static Result<WorkflowResponse> Success(string text)
+    {
+        return Result<WorkflowResponse>.Success(new WorkflowResponse { Text = text });
     }
 
     private static Update CreateTextUpdate(string text)
@@ -138,22 +151,68 @@ public sealed class StartHintBotHandlerTests
             Message = new Message
             {
                 Text = text,
-                Chat = new Chat { Id = 1001 },
-                From = new User { Id = 1001 }
+                Chat = new Chat { Id = TelegramUserId },
+                From = new User { Id = TelegramUserId }
             }
         };
     }
 
-    private sealed class StubLocalizer(string phrase) : ILocalizer
+    private sealed class StubErrorMapper(string text = "") : IUserErrorMapper
     {
-        public string GetPhrase(string state, string key)
+        public string Map(string errorCode)
         {
-            return phrase;
+            return text;
+        }
+    }
+
+    private sealed class StubMediator(Result<WorkflowResponse> response) : IMediator
+    {
+        public Task<TResponse> Send<TResponse>(
+            IRequest<TResponse> request,
+            CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult((TResponse)(object)response);
         }
 
-        public string GetPhrase(string state, string key, Language language)
+        public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default)
+            where TRequest : IRequest
         {
-            return phrase;
+            return Task.CompletedTask;
+        }
+
+        public Task<object?> Send(object request, CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult<object?>(response);
+        }
+
+        public IAsyncEnumerable<TResponse> CreateStream<TResponse>(
+            IStreamRequest<TResponse> request,
+            CancellationToken cancellationToken = default)
+        {
+            return EmptyStream<TResponse>();
+        }
+
+        public IAsyncEnumerable<object?> CreateStream(object request, CancellationToken cancellationToken = default)
+        {
+            return EmptyStream<object?>();
+        }
+
+        public Task Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = default)
+            where TNotification : INotification
+        {
+            return Task.CompletedTask;
+        }
+
+        public Task Publish(object notification, CancellationToken cancellationToken = default)
+        {
+            return Task.CompletedTask;
+        }
+
+        private static async IAsyncEnumerable<T> EmptyStream<T>()
+        {
+            await Task.CompletedTask;
+
+            yield break;
         }
     }
 
