@@ -11,6 +11,19 @@ const emit = defineEmits<{
 }>()
 
 const dialog = ref<HTMLDialogElement | null>(null)
+let pointerDownOnBackdrop = false
+
+function handlePointerDown(event: PointerEvent): void {
+  pointerDownOnBackdrop = event.target === dialog.value
+}
+
+function handleClick(event: MouseEvent): void {
+  if (event.target === dialog.value && pointerDownOnBackdrop) {
+    emit('close')
+  }
+
+  pointerDownOnBackdrop = false
+}
 
 async function sync(open: boolean): Promise<void> {
   await nextTick()
@@ -38,7 +51,8 @@ onMounted(() => sync(props.open))
     class="modal"
     :aria-label="title"
     @close="emit('close')"
-    @click.self="emit('close')"
+    @pointerdown="handlePointerDown"
+    @click="handleClick"
   >
     <div class="modal__content">
       <h2 class="modal__title">{{ title }}</h2>
